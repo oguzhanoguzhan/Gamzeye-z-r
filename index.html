@@ -1,1 +1,921 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Gamze'ye Özel Bir Mesaj ❤️</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Poppins:wght@300;400;600;700;800&family=Sacramento&display=swap" rel="stylesheet">
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #ff4071;
+      --primary-hover: #ff1c57;
+      --secondary: #ff85a1;
+      --accent: #ffd1dc;
+      --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #a1c4fd 100%);
+      --glass-bg: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 12px 30px rgba(255, 77, 109, 0.18);
+      --text-main: #2b2d42;
+      --text-sub: #4a5568;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      background-size: 300% 300%;
+      animation: gradientBG 15s ease infinite;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      color: var(--text-main);
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 15px 12px;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Arka Plan Yüzen Kalpler */
+    #hearts-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .main-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      margin: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow);
+      padding: 1.4rem 1.2rem;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    /* Ekranlar */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Rozet */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 64, 113, 0.12);
+      color: var(--primary);
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      border: 1px solid rgba(255, 64, 113, 0.2);
+    }
+
+    .sticker-wrapper {
+      font-size: 2.7rem;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+      animation: float 3s ease-in-out infinite;
+      display: inline-block;
+      min-height: 44px;
+      font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 0.4rem;
+      line-height: 1.25;
+    }
+
+    .gamze-name {
+      color: var(--primary);
+      font-family: 'Sacramento', cursive;
+      font-size: 2.1rem;
+      font-weight: 700;
+      display: inline-block;
+      text-shadow: 2px 2px 4px rgba(255, 64, 113, 0.18);
+      line-height: 1;
+    }
+
+    p.message {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-sub);
+      margin-bottom: 0.8rem;
+    }
+
+    .handwritten {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      color: #e63946;
+      display: block;
+      margin-top: 0.2rem;
+      font-weight: 700;
+    }
+
+    /* Butonlar */
+    .btn {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #ff4071, #ff6b8b);
+      color: white;
+      padding: 0.75rem 1.6rem;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 18px rgba(255, 64, 113, 0.35);
+      width: 100%;
+      max-width: 230px;
+      animation: pulseGlow 2s infinite;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 5px 15px rgba(255, 64, 113, 0.3); }
+      50% { box-shadow: 0 8px 22px rgba(255, 64, 113, 0.55); }
+    }
+
+    /* Soru Ekranı Buton Alanı */
+    .buttons-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 0.8rem;
+      position: relative;
+      min-height: 55px;
+      width: 100%;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 0.7rem 1.3rem;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+      z-index: 20;
+      white-space: nowrap;
+      max-width: 90vw;
+      transform-origin: center center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .btn-yes:active {
+      transform: scale(0.95);
+    }
+
+    /* Tam Ekran Evet */
+    .btn-yes.fullscreen-mode {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      transform: none !important;
+      z-index: 999999999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      box-shadow: none !important;
+      padding: 20px !important;
+      text-align: center !important;
+      cursor: pointer !important;
+      animation: heartbeat 1.2s infinite alternate !important;
+    }
+
+    @keyframes heartbeat {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.05); }
+    }
+
+    /* Hayır Butonu */
+    .btn-no {
+      background: #ffffff;
+      color: #e63946;
+      border: 2px solid #e63946;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      position: relative;
+      z-index: 99999;
+      transition: left 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28), 
+                  top 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+                  transform 0.15s ease;
+      white-space: nowrap;
+      touch-action: none;
+    }
+
+    .btn-no:active {
+      transform: scale(0.92);
+    }
+
+    /* Dinamik İpucu */
+    .reaction-text {
+      margin-top: 0.4rem;
+      min-height: 22px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e63946;
+      transition: all 0.3s ease;
+      animation: popIn 0.3s ease;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Kutlama Ekranı */
+    .celebration-box {
+      padding: 0.2rem 0;
+    }
+
+    .love-letter {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 14px;
+      padding: 0.9rem;
+      margin: 0.6rem 0;
+      border: 1px dashed rgba(255, 64, 113, 0.35);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #2d3748;
+      text-align: left;
+    }
+
+    .love-letter p {
+      margin-bottom: 0.4rem;
+    }
+
+    .signature {
+      text-align: right;
+      font-family: 'Sacramento', cursive;
+      font-size: 1.7rem;
+      color: var(--primary);
+      margin-top: 0.2rem;
+    }
+
+    .btn-restart {
+      background: transparent;
+      color: #ff4071;
+      border: 2px solid #ff4071;
+      padding: 0.45rem 1.1rem;
+      font-size: 0.82rem;
+      margin-top: 0.4rem;
+    }
+
+    .btn-restart:active {
+      background: #ff4071;
+      color: white;
+    }
+
+    /* Ses Butonu */
+    .sound-toggle {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 100000;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease;
+    }
+
+    .sound-toggle:active {
+      transform: scale(0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Yüzen Kalpler Canvas -->
+  <canvas id="hearts-canvas"></canvas>
+
+  <!-- Ses Aç/Kapat Butonu -->
+  <div class="sound-toggle" id="soundBtn" title="Tatlı Ses Efektleri">
+    🎵
+  </div>
+
+  <div class="main-container">
+    <div class="card" id="main-card">
+
+      <!-- 1. EKRAN: GİRİŞ VE ÖZÜR DİLEME -->
+      <div id="screen-1" class="screen active">
+        <div class="badge">💌 Sana Çok Özel Bir Mesaj</div>
+        <div class="sticker-wrapper">🥺</div>
+        <h1>Özür Dilerim <br><span class="gamze-name">Gamze'm</span></h1>
+        <p class="message">
+          Seni bilerek ya da bilmeyerek kırdığım, üzdüğüm her an için senden binlerce kez özür dilerim.
+          <span class="handwritten">Lütfen beni affet birtanem... ❤️</span>
+        </p>
+        <button id="btn-start" class="btn btn-primary">
+          Devam Et 💌
+        </button>
+      </div>
+
+      <!-- 2. EKRAN: İNTERAKTİF SORU -->
+      <div id="screen-2" class="screen">
+        <div class="badge">🌹 Kalbimin Tek Sahibine</div>
+        <div class="sticker-wrapper" id="question-sticker">🥺</div>
+        <h1>Beni Affettin mi?</h1>
+        <p class="message" style="margin-bottom: 0.4rem;">
+          Lütfen bana bir şans ver sevgilim...
+        </p>
+
+        <!-- Dinamik Mesaj (Butonların Üstünde) -->
+        <div class="reaction-text" id="reaction-text">
+          Cevabını sabırsızlıkla bekliyorum... 💕
+        </div>
+
+        <!-- Butonlar -->
+        <div class="buttons-container" id="buttons-area">
+          <button id="btn-yes" class="btn btn-yes">
+            Evet, Affettim ❤️
+          </button>
+          <button id="btn-no" class="btn btn-no">
+            Hayır 💔
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. EKRAN: KUTLAMA VE AŞK NOTU -->
+      <div id="screen-3" class="screen">
+        <div class="celebration-box">
+          <div class="sticker-wrapper" style="animation: bounce 1.5s infinite; font-size: 2.2rem; min-height: 35px; margin-bottom: 0.2rem;">🥰🎉</div>
+          <h1 style="font-size: 1.25rem; margin-bottom: 0.2rem;">YAŞASIIIN! ❤️</h1>
+          <span class="gamze-name" style="font-size: 2.1rem;">Gamze'm</span>
+          
+          <div class="love-letter">
+            <p><strong>Biliyordum beni affedeceğini!</strong> 🥹💕</p>
+            <p>
+              Seni bu dünyadaki her şeyden, herkesten çok ama çok seviyorum. 
+              Gözlerinin içindeki o ışıltı benim dünyamı aydınlatmaya yetiyor. 
+              Sana söz veriyorum, seni her geçen gün daha çok mutlu etmek için elimden gelenin en iyisini yapacağım!
+            </p>
+            <p style="text-align: center; font-weight: 700; color: #ff4071; margin-top: 6px;">
+              İyi ki varsın, iyi ki benimlesin! 💍✨
+            </p>
+            <div class="signature">Seni Çok Seven Sevgilin...</div>
+          </div>
+
+          <button id="btn-replay" class="btn btn-restart">
+            🔄 Tekrar Oyna
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       1. SES SİSTEMİ (Web Audio API)
+       ========================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq = 440, type = 'sine', duration = 0.15) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function playEscapeSound() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.12);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch(e) {}
+    }
+
+    function playCelebrationFanfare() {
+      if (!soundEnabled) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((freq, index) => {
+        setTimeout(() => {
+          playTone(freq, 'sine', 0.35);
+        }, index * 110);
+      });
+    }
+
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🎵' : '🔇';
+      if (soundEnabled) playTone(587.33);
+    });
+
+    /* ==========================================================
+       2. ARKA PLAN YÜZEN KALPLER ANİMASYONU
+       ========================================================== */
+    const canvas = document.getElementById('hearts-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      keepNoButtonInBounds();
+    });
+
+    class FloatingHeart {
+      constructor() {
+        this.reset();
+        this.y = Math.random() * height;
+      }
+
+      reset() {
+        this.x = Math.random() * width;
+        this.y = height + 20;
+        this.size = Math.random() * 12 + 8;
+        this.speedY = Math.random() * 1.0 + 0.5;
+        this.speedX = Math.sin(Math.random() * Math.PI) * 0.7;
+        this.opacity = Math.random() * 0.45 + 0.2;
+        this.color = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1', '#ffc2d1'][
+          Math.floor(Math.random() * 5)
+        ];
+        this.angle = Math.random() * 360;
+        this.angularSpeed = (Math.random() - 0.5) * 1.5;
+      }
+
+      update() {
+        this.y -= this.speedY;
+        this.x += Math.sin(this.y * 0.01) * 0.6;
+        this.angle += this.angularSpeed;
+
+        if (this.y < -30) {
+          this.reset();
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate((this.angle * Math.PI) / 180);
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+
+        const s = this.size / 15;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-10 * s, -10 * s, -20 * s, 5 * s, 0, 20 * s);
+        ctx.bezierCurveTo(20 * s, 5 * s, 10 * s, -10 * s, 0, 0);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    const hearts = Array.from({ length: 24 }, () => new FloatingHeart());
+
+    function animateHearts() {
+      ctx.clearRect(0, 0, width, height);
+      hearts.forEach((heart) => {
+        heart.update();
+        heart.draw();
+      });
+      requestAnimationFrame(animateHearts);
+    }
+    animateHearts();
+
+    /* ==========================================================
+       3. MOBİL UYUMLU İNTERAKTİF BUTON MANTIĞI
+       ========================================================== */
+    const screen1 = document.getElementById('screen-1');
+    const screen2 = document.getElementById('screen-2');
+    const screen3 = document.getElementById('screen-3');
+
+    const btnStart = document.getElementById('btn-start');
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo = document.getElementById('btn-no');
+    const buttonsArea = document.getElementById('buttons-area');
+    const btnReplay = document.getElementById('btn-replay');
+    const reactionText = document.getElementById('reaction-text');
+    const questionSticker = document.getElementById('question-sticker');
+
+    let escapeCount = 0;
+    const maxEscapesBeforeFullscreen = 5;
+
+    const growthStages = [
+      { font: "0.95rem", padY: "0.7rem", padX: "1.3rem", scale: 1 },
+      { font: "1.05rem", padY: "0.8rem", padX: "1.5rem", scale: 1.08 },
+      { font: "1.15rem", padY: "0.9rem", padX: "1.8rem", scale: 1.18 },
+      { font: "1.25rem", padY: "1rem",   padX: "2.1rem", scale: 1.30 },
+      { font: "1.35rem", padY: "1.15rem", padX: "2.4rem", scale: 1.45 }
+    ];
+
+    const messages = [
+      "Emin misin? Bir daha düşün bence... 🥺",
+      "Ama ben seni çok seviyorum Gamze! 💔",
+      "Hayır demek yok, kaçamazsın ki! 😜",
+      "Bak Evet butonu büyüyor, kaderine teslim ol! 💕",
+      "Lütfeeeeen affet artık birtanem! 🧸🥺",
+      "Artık başka seçeneğin kalmadı sevgilim! 💍❤️"
+    ];
+
+    const stickers = ["🥺", "😢", "😭", "😿", "💔", "🧸", "🥰", "💍"];
+
+    // 1. Ekrandan 2. Ekrana geçiş
+    btnStart.addEventListener('click', () => {
+      playTone(523.25, 'sine', 0.2);
+      screen1.classList.remove('active');
+      setTimeout(() => {
+        screen2.classList.add('active');
+      }, 200);
+    });
+
+    function checkOverlap(x, y, w, h, targetRect, buffer = 12) {
+      const boxLeft = x;
+      const boxRight = x + w;
+      const boxTop = y;
+      const boxBottom = y + h;
+
+      const tLeft = targetRect.left - buffer;
+      const tRight = targetRect.right + buffer;
+      const tTop = targetRect.top - buffer;
+      const tBottom = targetRect.bottom + buffer;
+
+      return !(boxRight < tLeft || boxLeft > tRight || boxBottom < tTop || boxTop > tBottom);
+    }
+
+    function keepNoButtonInBounds() {
+      if (btnNo.parentElement !== document.body || btnNo.style.display === 'none') return;
+      
+      const vWidth = window.innerWidth;
+      const vHeight = window.innerHeight;
+      const btnW = btnNo.offsetWidth || 90;
+      const btnH = btnNo.offsetHeight || 38;
+      
+      const padX = 12;
+      const padTop = 55;
+      const padBottom = 15;
+
+      const minX = padX;
+      const maxX = Math.max(minX, vWidth - btnW - padX);
+      const minY = padTop;
+      const maxY = Math.max(minY, vHeight - btnH - padBottom);
+
+      let currentLeft = parseFloat(btnNo.style.left) || minX;
+      let currentTop = parseFloat(btnNo.style.top) || minY;
+
+      currentLeft = Math.min(Math.max(minX, currentLeft), maxX);
+      currentTop = Math.min(Math.max(minY, currentTop), maxY);
+
+      btnNo.style.left = `${Math.round(currentLeft)}px`;
+      btnNo.style.top = `${Math.round(currentTop)}px`;
+    }
+
+    function moveNoButton() {
+      escapeCount++;
+      playEscapeSound();
+
+      if (navigator.vibrate) {
+        navigator.vibrate(40);
+      }
+
+      const msgIndex = Math.min(escapeCount - 1, messages.length - 1);
+      reactionText.style.animation = 'none';
+      reactionText.offsetHeight;
+      reactionText.style.animation = 'popIn 0.3s ease';
+      reactionText.textContent = messages[msgIndex];
+
+      const stickerIndex = Math.min(escapeCount - 1, stickers.length - 1);
+      questionSticker.textContent = stickers[stickerIndex];
+
+      // SON ADIM: EVET TÜM EKRANI KAPLAR & HAYIR KESİNLİKLE YOK OLUR
+      if (escapeCount >= maxEscapesBeforeFullscreen) {
+        btnNo.style.display = 'none';
+        btnNo.style.opacity = '0';
+        btnNo.style.pointerEvents = 'none';
+
+        if (btnYes.parentElement !== document.body) {
+          document.body.appendChild(btnYes);
+        }
+
+        btnYes.style.transform = 'none';
+        btnYes.style.position = 'fixed';
+        btnYes.style.top = '0';
+        btnYes.style.left = '0';
+        btnYes.style.width = '100vw';
+        btnYes.style.height = '100vh';
+        btnYes.style.margin = '0';
+        btnYes.style.borderRadius = '0';
+        btnYes.style.zIndex = '999999999';
+        btnYes.classList.add('fullscreen-mode');
+
+        btnYes.innerHTML = `
+          <span style="font-size: clamp(1.7rem, 6.5vw, 3.2rem); font-weight: 800; text-shadow: 0 4px 20px rgba(0,0,0,0.25); line-height: 1.2;">
+            Evet, Affettim ❤️
+          </span>
+          <span style="font-size: clamp(0.9rem, 3vw, 1.2rem); font-weight: 600; opacity: 0.95; margin-top: 14px; background: rgba(255,255,255,0.25); padding: 7px 20px; border-radius: 30px; border: 1.5px solid rgba(255,255,255,0.4);">
+            (Bana tıkla Gamze'm! ✨)
+          </span>
+        `;
+
+        reactionText.textContent = "Hahah, artık tüm ekran EVET! 💕";
+        return;
+      }
+
+      // Kademeli ve Orantılı Büyüme
+      const stage = growthStages[escapeCount] || growthStages[growthStages.length - 1];
+      btnYes.style.fontSize = stage.font;
+      btnYes.style.padding = `${stage.padY} ${stage.padX}`;
+      btnYes.style.transform = `scale(${stage.scale})`;
+      btnYes.style.zIndex = 100 + escapeCount * 20;
+
+      // Hayır butonunu body'ye bağla ve kaçır
+      if (btnNo.parentElement !== document.body) {
+        document.body.appendChild(btnNo);
+      }
+
+      btnNo.style.position = 'fixed';
+      btnNo.style.zIndex = '999999';
+      btnNo.style.display = 'inline-flex';
+      btnNo.style.opacity = '1';
+      btnNo.style.pointerEvents = 'auto';
+
+      const vWidth = window.innerWidth;
+      const vHeight = window.innerHeight;
+
+      const btnW = btnNo.offsetWidth || 90;
+      const btnH = btnNo.offsetHeight || 38;
+
+      const padX = 14;
+      const padTop = 55;
+      const padBottom = 20;
+
+      const minX = padX;
+      const maxX = Math.max(minX, vWidth - btnW - padX);
+
+      const minY = padTop;
+      const maxY = Math.max(minY, vHeight - btnH - padBottom);
+
+      const yesRect = btnYes.getBoundingClientRect();
+
+      let bestX = minX;
+      let bestY = minY;
+      let foundNonOverlapping = false;
+
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const candidateX = minX + Math.random() * (maxX - minX);
+        const candidateY = minY + Math.random() * (maxY - minY);
+
+        if (!checkOverlap(candidateX, candidateY, btnW, btnH, yesRect, 12)) {
+          bestX = candidateX;
+          bestY = candidateY;
+          foundNonOverlapping = true;
+          break;
+        }
+      }
+
+      if (!foundNonOverlapping) {
+        const corners = [
+          { x: minX, y: minY },
+          { x: maxX, y: minY },
+          { x: minX, y: maxY },
+          { x: maxX, y: maxY }
+        ];
+        const yesCenterX = yesRect.left + yesRect.width / 2;
+        const yesCenterY = yesRect.top + yesRect.height / 2;
+
+        let maxDist = -1;
+        corners.forEach(c => {
+          const dist = Math.hypot(c.x - yesCenterX, c.y - yesCenterY);
+          if (dist > maxDist) {
+            maxDist = dist;
+            bestX = c.x;
+            bestY = c.y;
+          }
+        });
+      }
+
+      const clampedX = Math.round(Math.min(Math.max(minX, bestX), maxX));
+      const clampedY = Math.round(Math.min(Math.max(minY, bestY), maxY));
+
+      btnNo.style.left = `${clampedX}px`;
+      btnNo.style.top = `${clampedY}px`;
+    }
+
+    btnNo.addEventListener('mouseenter', moveNoButton);
+    btnNo.addEventListener('mouseover', moveNoButton);
+
+    btnNo.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    btnNo.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // EVET'E TIKLANDIĞINDA
+    btnYes.addEventListener('click', () => {
+      playCelebrationFanfare();
+      
+      btnYes.classList.remove('fullscreen-mode');
+      btnYes.style.cssText = '';
+      if (btnYes.parentElement !== buttonsArea) {
+        buttonsArea.insertBefore(btnYes, buttonsArea.firstChild);
+      }
+
+      if (btnNo.parentElement !== buttonsArea) {
+        buttonsArea.appendChild(btnNo);
+      }
+      btnNo.style.display = 'none';
+
+      screen2.classList.remove('active');
+      setTimeout(() => {
+        screen3.classList.add('active');
+        triggerMegaConfetti();
+      }, 200);
+    });
+
+    function triggerMegaConfetti() {
+      if (typeof confetti === 'function') {
+        const count = 160;
+        const defaults = { origin: { y: 0.7 }, zIndex: 99999 };
+
+        function fire(particleRatio, opts) {
+          confetti(Object.assign({}, defaults, opts, {
+            particleCount: Math.floor(count * particleRatio)
+          }));
+        }
+
+        fire(0.25, { spread: 26, startVelocity: 50, colors: ['#ff4071', '#ff85a1', '#ffffff'] });
+        fire(0.2, { spread: 60, colors: ['#ff1c57', '#ffd1dc', '#ffd700'] });
+        fire(0.35, { spread: 100, decay: 0.91, scalar: 1.2, shapes: ['circle', 'square'] });
+        fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, colors: ['#e63946', '#ff4d6d', '#ff758f'] });
+        fire(0.1, { spread: 120, startVelocity: 40 });
+
+        const end = Date.now() + 3000;
+        const heartInterval = setInterval(() => {
+          if (Date.now() > end) {
+            return clearInterval(heartInterval);
+          }
+          confetti({
+            startVelocity: 25,
+            spread: 360,
+            ticks: 50,
+            origin: { x: Math.random(), y: Math.random() - 0.2 },
+            colors: ['#ff4071', '#ff758f', '#ffffff'],
+            shapes: ['circle']
+          });
+        }, 300);
+      }
+    }
+
+    btnReplay.addEventListener('click', () => {
+      playTone(440, 'sine', 0.2);
+      escapeCount = 0;
+
+      if (btnYes.parentElement !== buttonsArea) {
+        buttonsArea.insertBefore(btnYes, buttonsArea.firstChild);
+      }
+      btnYes.classList.remove('fullscreen-mode');
+      btnYes.style.cssText = '';
+      btnYes.innerHTML = "Evet, Affettim ❤️";
+
+      if (btnNo.parentElement !== buttonsArea) {
+        buttonsArea.appendChild(btnNo);
+      }
+      btnNo.style.cssText = '';
+      btnNo.style.display = 'inline-flex';
+
+      reactionText.textContent = "Cevabını sabırsızlıkla bekliyorum... 💕";
+      questionSticker.textContent = "🥺";
+
+      screen3.classList.remove('active');
+      setTimeout(() => {
+        screen1.classList.add('active');
+      }, 200);
+    });
+
+  </script>
+</body>
+</html>
